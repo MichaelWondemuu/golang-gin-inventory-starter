@@ -88,3 +88,39 @@ func ListAdjustments(ctx context.Context, limit, offset int) ([]models.Inventory
 		Find(&out).Error
 	return out, err
 }
+
+func CreateItem(ctx context.Context, item *models.Item) error {
+	return DB.WithContext(ctx).Create(item).Error
+}
+
+func CreateVariant(ctx context.Context, variant *models.Variant) error {
+	return DB.WithContext(ctx).Create(variant).Error
+}
+
+func CreateLocation(ctx context.Context, location *models.Location) error {
+	return DB.WithContext(ctx).Create(location).Error
+}
+
+func ListItems(ctx context.Context) ([]models.Item, error) {
+	var items []models.Item
+	err := DB.WithContext(ctx).Find(&items).Error
+	return items, err
+}
+
+func GetItem(ctx context.Context, id uuid.UUID) (models.Item, error) {
+	var item models.Item
+	err := DB.WithContext(ctx).Where("id = ?", id).First(&item).Error
+	return item, err
+}
+
+func ListVariants(ctx context.Context) ([]models.Variant, error) {
+	var variants []models.Variant
+	err := DB.WithContext(ctx).Find(&variants).Error
+	return variants, err
+}
+
+func ListLocations(ctx context.Context) ([]models.Location, error) {
+	var locations []models.Location
+	err := DB.WithContext(ctx).Find(&locations).Error
+	return locations, err
+}

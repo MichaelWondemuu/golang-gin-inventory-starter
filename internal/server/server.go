@@ -20,6 +20,12 @@ func SetupRoutes() *gin.Engine {
 		api.POST("/inventory/adjust", controllers.AdjustInventory)
 		api.GET("/inventory/:variant_id/:location_id", controllers.GetInventory)
 		api.GET("/adjustments", controllers.ListAdjustments)
+		api.GET("/items", controllers.ListItems)
+		api.GET("/items/:id", controllers.GetItem)
+		api.GET("/variants", controllers.ListVariants)
+		// api.GET("/variants/:id", controllers.GetVariant)
+		api.GET("/locations", controllers.ListLocations)
+		// api.GET("/locations/:id", controllers.GetLocation)
 	}
 	return r
 }

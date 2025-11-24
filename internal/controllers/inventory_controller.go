@@ -11,7 +11,6 @@ import (
 )
 
 func CreateItem(c *gin.Context) {
-	fmt.Println("CreateItem", c.Request.Context())
 	var item models.Item
 	if err := c.ShouldBindJSON(&item); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -19,7 +18,11 @@ func CreateItem(c *gin.Context) {
 	}
 
 	item.ID = uuid.New()
-	// TODO: Implement database insert
+	if err := repository.CreateItem(c.Request.Context(), &item); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	c.JSON(http.StatusCreated, item)
 }
 
@@ -31,7 +34,11 @@ func CreateVariant(c *gin.Context) {
 	}
 
 	variant.ID = uuid.New()
-	// TODO: Implement database insert
+	if err := repository.CreateVariant(c.Request.Context(), &variant); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	c.JSON(http.StatusCreated, variant)
 }
 
@@ -43,7 +50,11 @@ func CreateLocation(c *gin.Context) {
 	}
 
 	location.ID = uuid.New()
-	// TODO: Implement database insert
+	if err := repository.CreateLocation(c.Request.Context(), &location); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	c.JSON(http.StatusCreated, location)
 }
 
@@ -118,3 +129,60 @@ func ListAdjustments(c *gin.Context) {
 	c.JSON(http.StatusOK, adjustments)
 }
 
+func ListItems(c *gin.Context) {
+	items, err := repository.ListItems(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, items)
+}
+
+func GetItem(c *gin.Context) {
+	id := c.Param("id")
+	item, err := repository.GetItem(c.Request.Context(), uuid.MustParse(id))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, item)
+}
+
+func ListVariants(c *gin.Context) {
+	variants, err := repository.ListVariants(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, variants)
+}
+
+func ListLocations(c *gin.Context) {
+	locations, err := repository.ListLocations(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, locations)
+}
+
+// func GetLocation(c *gin.Context) {
+// 	id := c.Param("id")
+// 	location, err := repository.GetLocation(c.Request.Context(), uuid.MustParse(id))
+// 	if err != nil {
+// 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})	
+// 		return
+// 	}
+// 	c.JSON(http.StatusOK, location)
+// }
+
+// func GetVariant(c *gin.Context) {
+// 	id := c.Param("id")
+// 	variant, err := repository.GetVariant(c.Request.Context(), uuid.MustParse(id))
+// 	if err != nil {
+// 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+// 		return
+// 	}
+// 	c.JSON(http.StatusOK, variant)
+// }
